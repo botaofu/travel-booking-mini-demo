@@ -1,7 +1,5 @@
 spring:
   datasource:
-    # Each Spring test context gets its own uniquely named in-memory H2 database,
-    # so test classes with different context configurations cannot interfere.
     generate-unique-name: true
 
   sql:

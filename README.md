@@ -1,14 +1,8 @@
 # Travel Booking Mini Demo
 
-A small full-stack demo for an **ASE-style travel-booking scenario**. It shows an
-Angular frontend talking to a Spring Boot REST API while the backend guarantees
-that the same flight seat cannot be booked twice, even under concurrent
-requests.
-
-The project is intentionally compact: it demonstrates **frontend-backend
-integration**, **JDBC/database correctness**, meaningful **409 Conflict** errors,
-and testable booking behavior rather than trying to become a full travel
-platform.
+A small full-stack flight booking application with an Angular frontend and a
+Spring Boot REST API. The backend prevents duplicate bookings for the same
+flight seat, including under concurrent requests.
 
 > 中文说明请见 [README.zh.md](README.zh.md)
 
@@ -20,14 +14,14 @@ platform.
 | API docs | OpenAPI 3 via springdoc (Swagger UI)                        |
 | Runtime  | Docker Compose                                              |
 
-## Key implementation files
+## Key files
 
 - [`schema.sql`](backend/src/main/resources/schema.sql) — `UNIQUE (flight_id, seat_no)`
-  is the final guard against duplicate bookings.
+  prevents duplicate bookings for the same flight seat.
 - [`BookingService.java`](backend/src/main/java/com/demo/travelbooking/booking/BookingService.java)
-  — inserts first and translates duplicate key errors into a domain conflict.
+  — creates bookings and maps duplicate seat inserts to a domain error.
 - [`ConcurrentBookingTest.java`](backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java)
-  — fires concurrent real HTTP requests and proves only one request can win.
+  — sends concurrent HTTP requests for the same seat.
 - [`frontend/src/app/seat-map/`](frontend/src/app/seat-map/) — Angular seat map,
   booking form, success handling, and 409 conflict feedback.
 
@@ -95,15 +89,14 @@ curl -X POST http://localhost:8080/api/bookings \
 
 Errors are returned as RFC 7807 problem details (`GlobalExceptionHandler`).
 
-## How double-booking is prevented
+## Double-booking prevention
 
 The naive approach — *check whether the seat is free, then insert* — has a race
-window: two requests can both pass the check before either inserts. This demo
-closes that window at the **database** level:
+window: two requests can both pass the check before either inserts. This project
+uses a database constraint as the final consistency guard:
 
 1. **UNIQUE constraint** — `booking` has `UNIQUE (flight_id, seat_no)`
-   ([schema.sql](backend/src/main/resources/schema.sql)). Whatever the
-   application does, the database physically cannot store the same seat twice.
+   ([schema.sql](backend/src/main/resources/schema.sql)).
 2. **Canonical seat numbers** — the service rebuilds the seat string in one
    canonical form before inserting (`"02a"` → `"2A"`), so every request for the
    same physical seat produces the same string and the constraint always
@@ -112,15 +105,15 @@ closes that window at the **database** level:
    transaction and inserts directly. If the constraint fires, Spring translates
    the SQL error into `DuplicateKeyException`, which the service converts into
    the domain exception `SeatAlreadyBookedException`.
-4. **Meaningful API error** — `GlobalExceptionHandler` maps that exception to
+4. **API error mapping** — `GlobalExceptionHandler` maps that exception to
    **409 Conflict**, and the Angular UI tells the user someone else was faster
    and refreshes the seat map.
 
-Proven by [ConcurrentBookingTest](backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java):
+[ConcurrentBookingTest](backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java)
 20 threads fire real HTTP requests for the same seat at once — exactly **one**
 gets `201`, the other 19 get `409`, and the table contains exactly one row.
 
-Alternatives worth discussing (and why they were not chosen here):
+Related approaches:
 
 | Strategy                          | Trade-off                                                              |
 | --------------------------------- | ---------------------------------------------------------------------- |
@@ -151,7 +144,7 @@ npm run build
 - `ConcurrentBookingTest` — the 20-thread race described above, over real HTTP
   on a random port.
 
-## Try the race yourself
+## Concurrent booking check
 
 1. Start backend and frontend, open <http://localhost:4200> in **two** browser
    windows side by side.
@@ -159,10 +152,6 @@ npm run build
 3. Book it in window 1 → success, seat turns gray.
 4. Book it in window 2 → *“Seat ... is already booked — someone else was faster.
    Seat map refreshed.”*
-
-That short demo is the point of the project: the Angular UI shows the race, but
-the correctness guarantee lives in the database and is verified by a backend
-concurrency test.
 
 ## Project structure
 
@@ -187,11 +176,9 @@ frontend/
 docker-compose.yml           backend + frontend runtime
 ```
 
-## Extension notes
+## Notes
 
-This demo is intentionally a single service, but it maps directly onto the
-larger travel-booking architecture (flight service, hotel service, ~5
-microservices):
+The same consistency pattern can be applied to other booking resources:
 
 - **API-first** — the OpenAPI document served at `/v3/api-docs` would become the
   contract each service is built against.

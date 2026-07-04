@@ -37,8 +37,6 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
-    // "02a" -> "2A": the UNIQUE constraint only holds if one physical seat
-    // always maps to one string.
     private String canonicalSeatNo(Flight flight, String rawSeatNo) {
         int row = Integer.parseInt(rawSeatNo.substring(0, rawSeatNo.length() - 1));
         int col = Character.toUpperCase(rawSeatNo.charAt(rawSeatNo.length() - 1)) - 'A';

@@ -12,8 +12,7 @@ public class OpenApiConfig {
     public OpenAPI travelBookingOpenApi() {
         return new OpenAPI().info(new Info()
                 .title("Travel Booking Mini Demo API")
-                .description("Flight booking API demonstrating double-booking prevention "
-                        + "with a database UNIQUE constraint and transactional inserts.")
+                .description("Flight booking API with database-backed seat uniqueness.")
                 .version("v1"));
     }
 }

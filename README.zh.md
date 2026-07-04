@@ -2,9 +2,7 @@
 
 > 英文版见 [README.md](README.md)。
 
-一个面向 **ASE travel-booking 场景**的小型全栈 Demo：Angular 前端调用 Spring Boot REST API，后端用数据库唯一约束保证**同一个航班座位绝不会被订两次**，即使请求完全并发。
-
-这个项目不是想做完整旅游平台，而是集中展示 ASE 相关的能力：**frontend-backend integration**、Spring Boot REST API、JdbcTemplate、数据库一致性、409 Conflict 错误处理，以及可验证的并发测试。
+一个小型全栈机票预订应用：Angular 前端调用 Spring Boot REST API，后端用数据库唯一约束保证**同一个航班座位不会被重复预订**，即使请求并发到达。
 
 | 层级   | 技术                                                      |
 | ------ | --------------------------------------------------------- |
@@ -14,11 +12,11 @@
 | API 文档 | springdoc 生成 OpenAPI 3（Swagger UI）                    |
 | 运行方式 | Docker Compose                                            |
 
-## 关键实现文件
+## 关键文件
 
-- `backend/src/main/resources/schema.sql`：`UNIQUE (flight_id, seat_no)` 是防止重复订座的最后防线。
-- `backend/src/main/java/com/demo/travelbooking/booking/BookingService.java`：直接 insert，不做有竞态窗口的 check-then-insert；唯一约束冲突会被转成领域异常。
-- `backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java`：20 个线程同时抢同一座位，证明只有 1 个请求成功。
+- `backend/src/main/resources/schema.sql`：`UNIQUE (flight_id, seat_no)` 防止同一座位重复预订。
+- `backend/src/main/java/com/demo/travelbooking/booking/BookingService.java`：创建预订，并把重复座位写入转成领域错误。
+- `backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java`：并发发送多个同座位预订请求。
 - `frontend/src/app/seat-map/`：Angular 座位图、订票表单、成功反馈和 409 冲突提示。
 
 ## 快速启动
@@ -44,18 +42,18 @@ cd frontend && npm install && npm start
 
 打开 <http://localhost:4200>；Swagger UI 在 <http://localhost:8080/swagger-ui.html>。
 
-## 防重复订座机制
+## 防重复预订
 
-朴素做法——"先查座位是否空闲，再插入"——存在**竞态窗口**：两个请求可能都通过了检查，然后都执行插入。本项目把防线放在**数据库层**：
+朴素做法——"先查座位是否空闲，再插入"——存在竞态窗口：两个请求可能都通过检查，然后都执行插入。本项目用数据库约束作为最终一致性保障：
 
-1. **唯一约束**：`booking` 表上 `UNIQUE (flight_id, seat_no)`。无论应用层怎么写，数据库物理上不可能存进两条同座位记录。
+1. **唯一约束**：`booking` 表上 `UNIQUE (flight_id, seat_no)`。
 2. **座位号规范化**：service 在插入前把座位号重建为规范形式（`"02a"` → `"2A"`），保证同一个物理座位永远对应同一个字符串，唯一约束才始终生效。
 3. **直接插入、不做预检查**：`BookingService.book()` 在事务里直接 INSERT。约束触发时 Spring 把 SQL 错误翻译成 `DuplicateKeyException`，service 再转成领域异常 `SeatAlreadyBookedException`。
-4. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"，并明确告诉用户座位图已刷新。
+4. **API 错误映射**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示该座位已被预订，并刷新座位图。
 
 `ConcurrentBookingTest` 用 20 个线程同时发真实 HTTP 请求抢同一座位：恰好 **1 个 201**、19 个 409、数据库里恰好 1 行。
 
-## 双窗口抢座演示步骤
+## 并发预订检查
 
 1. 前后端都启动，开**两个**浏览器窗口并排放。
 2. 两个窗口打开同一航班、点同一个空座位。
