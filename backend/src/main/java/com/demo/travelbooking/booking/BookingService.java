@@ -19,12 +19,6 @@ public class BookingService {
         this.flightRepository = flightRepository;
     }
 
-    /**
-     * Books a seat. Double-booking is prevented by the UNIQUE (flight_id, seat_no)
-     * constraint: we insert directly instead of check-then-insert (which would leave
-     * a race window between the check and the insert), and translate the constraint
-     * violation into a domain exception that the API maps to 409 Conflict.
-     */
     @Transactional
     public Booking book(BookingRequest request) {
         Flight flight = flightRepository.findById(request.flightId())

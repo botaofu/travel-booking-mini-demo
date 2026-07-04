@@ -19,7 +19,7 @@ platform.
 | Tests    | JUnit 5 · MockMvc · `TestRestTemplate` concurrency test     |
 | API docs | OpenAPI 3 via springdoc (Swagger UI)                        |
 
-## What to look at first
+## Key implementation files
 
 - [`schema.sql`](backend/src/main/resources/schema.sql) — `UNIQUE (flight_id, seat_no)`
   is the final guard against duplicate bookings.
@@ -163,7 +163,7 @@ frontend/
   proxy.conf.json            /api → http://localhost:8080 in development
 ```
 
-## Scaling this up to the course scenario
+## Extension notes
 
 This demo is intentionally a single service, but it maps directly onto the
 larger travel-booking architecture (flight service, hotel service, ~5

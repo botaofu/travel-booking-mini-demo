@@ -15,7 +15,6 @@ export class SeatMap {
   private readonly api = inject(BookingApi);
 
   readonly flightId = input.required<number>();
-  /** Emitted after any booking attempt so the flight list can refresh its counters. */
   readonly booked = output<void>();
 
   readonly flight = signal<FlightDetail | null>(null);
@@ -23,7 +22,6 @@ export class SeatMap {
   readonly saving = signal(false);
   readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  /** Number of grid columns, derived from the distinct seat letters (A, B, C, ...). */
   readonly seatCols = computed(() => {
     const flight = this.flight();
     return flight ? new Set(flight.seats.map((s) => s.seatNo.slice(-1))).size : 4;
@@ -33,7 +31,6 @@ export class SeatMap {
   passengerName = '';
 
   constructor() {
-    // Reload the seat map whenever a different flight is selected.
     effect(() => {
       const id = this.flightId();
       this.selectedSeat.set(null);
@@ -79,7 +76,6 @@ export class SeatMap {
             ? `${problem?.detail ?? 'Seat is already booked'} — someone else was faster. Seat map refreshed.`
             : (problem?.detail ?? 'Booking failed. Is the backend running?');
         this.message.set({ kind: 'error', text });
-        // Refresh so a seat lost to a concurrent booking immediately shows as taken.
         this.load(this.flightId());
         this.booked.emit();
       }

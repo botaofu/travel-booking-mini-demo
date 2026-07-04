@@ -3,10 +3,6 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Booking, BookingRequest, FlightDetail, FlightSummary } from './models';
 
-/**
- * Thin HTTP client for the Spring Boot backend. In development the requests
- * go through the Angular dev-server proxy (proxy.conf.json) to localhost:8080.
- */
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
   private readonly http = inject(HttpClient);

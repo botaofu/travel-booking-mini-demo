@@ -24,7 +24,7 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Travel Booking Mini Demo');
   });
 
-  it('should frame the demo for ASE reviewers', async () => {
+  it('should render the ASE project purpose and proof points', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;

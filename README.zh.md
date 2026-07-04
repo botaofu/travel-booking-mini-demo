@@ -1,6 +1,6 @@
 # Travel Booking Mini Demo（中文说明）
 
-> 英文版（对外展示用）见 [README.md](README.md)。这份中文版除了内容对照，还额外整理了**面试讲解思路**。
+> 英文版见 [README.md](README.md)。
 
 一个面向 **ASE travel-booking 场景**的小型全栈 Demo：Angular 前端调用 Spring Boot REST API，后端用数据库唯一约束保证**同一个航班座位绝不会被订两次**，即使请求完全并发。
 
@@ -13,7 +13,7 @@
 | 测试   | JUnit 5 · MockMvc · `TestRestTemplate` 并发测试            |
 | API 文档 | springdoc 生成 OpenAPI 3（Swagger UI）                    |
 
-## ASE 看点：先看哪里
+## 关键实现文件
 
 - `backend/src/main/resources/schema.sql`：`UNIQUE (flight_id, seat_no)` 是防止重复订座的最后防线。
 - `backend/src/main/java/com/demo/travelbooking/booking/BookingService.java`：直接 insert，不做有竞态窗口的 check-then-insert；唯一约束冲突会被转成领域异常。
@@ -32,7 +32,7 @@ cd frontend && npm install && npm start
 
 打开 <http://localhost:4200>；Swagger UI 在 <http://localhost:8080/swagger-ui.html>。
 
-## 防双订机制（核心卖点）
+## 防重复订座机制
 
 朴素做法——"先查座位是否空闲，再插入"——存在**竞态窗口**：两个请求可能都通过了检查，然后都执行插入。本项目把防线放在**数据库层**：
 
@@ -41,24 +41,6 @@ cd frontend && npm install && npm start
 3. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"，并明确告诉用户座位图已刷新。
 
 `ConcurrentBookingTest` 用 20 个线程同时发真实 HTTP 请求抢同一座位：恰好 **1 个 201**、19 个 409、数据库里恰好 1 行。
-
-## 面试讲解思路
-
-**30 秒电梯陈述：**
-"我做了一个贴近 ASE travel-booking 场景的小型全栈 Demo。Angular 前端通过 REST API 调 Spring Boot 后端，后端用 JdbcTemplate 写入 H2 数据库。核心问题是双重预订：应用层 check-then-insert 有竞态窗口，所以我把一致性防线放在数据库唯一约束上，直接插入并把约束冲突翻译成 409。我还写了一个 20 线程并发测试，证明同一座位恰好只有一个请求成功。"
-
-**可能的追问及回答要点：**
-
-- **为什么不用 `SELECT ... FOR UPDATE`（悲观锁）？**
-  可以用，但订座本质是"插入新行"而不是"更新既有行"，唯一约束是最自然、开销最低的方案；悲观锁适合需要锁定多行做复杂校验的场景。
-- **为什么不用乐观锁（version 字段）？**
-  乐观锁解决的是"并发更新同一行"，而这里是并发插入，两者场景不同。
-- **`@Transactional` 在这里起什么作用？**
-  保证"校验航班存在 + 插入"是一个原子工作单元，失败时整体回滚；真正防双订的是唯一约束，两者配合。
-- **如果服务水平扩容成多实例呢？**
-  `synchronized`/内存锁会立刻失效，但唯一约束依然正确——保证存在于共享数据库里，与实例数无关。
-- **扩展到课程的 5 微服务架构（机票 + 酒店）怎么做？**
-  酒店服务用同样的模式（`UNIQUE (room_id, night)`）；跨服务的"机票+酒店"整单预订需要 Saga（订机票 → 订酒店 → 酒店失败则补偿取消机票），因为 ACID 事务无法跨两个库；API-first：每个服务先定 OpenAPI 契约再实现。
 
 ## 双窗口抢座演示步骤
 

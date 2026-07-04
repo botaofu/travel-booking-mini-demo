@@ -1,5 +1,3 @@
-/** Mirrors the backend DTOs (see backend flight/ and booking/ packages). */
-
 export interface FlightSummary {
   id: number;
   flightNumber: string;
@@ -40,7 +38,6 @@ export interface BookingRequest {
   passengerName: string;
 }
 
-/** RFC 7807 problem detail returned by the backend for errors (e.g. 409). */
 export interface ApiProblem {
   title: string;
   detail: string;

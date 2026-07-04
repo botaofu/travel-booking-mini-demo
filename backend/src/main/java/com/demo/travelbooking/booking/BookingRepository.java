@@ -27,15 +27,9 @@ public class BookingRepository {
         this.jdbc = jdbc;
     }
 
-    /**
-     * Inserts a booking row. Throws {@link org.springframework.dao.DuplicateKeyException}
-     * if the (flight_id, seat_no) UNIQUE constraint is violated, i.e. the seat is taken.
-     */
     public Booking insert(long flightId, String seatNo, String passengerName) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
-            // name the key column explicitly: with RETURN_GENERATED_KEYS, H2 would
-            // also return created_at (any column with a default) and getKey() fails
             PreparedStatement ps = connection.prepareStatement(
                     "INSERT INTO booking (flight_id, seat_no, passenger_name) VALUES (?, ?, ?)",
                     new String[] {"id"});

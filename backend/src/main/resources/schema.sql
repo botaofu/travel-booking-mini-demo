@@ -19,8 +19,5 @@ CREATE TABLE booking (
     passenger_name VARCHAR(100) NOT NULL,
     created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    -- The authoritative guard against double-booking: even if two requests
-    -- pass any application-level check at the same time, only one INSERT can
-    -- ever succeed for a given (flight, seat) pair.
     CONSTRAINT uq_flight_seat UNIQUE (flight_id, seat_no)
 );

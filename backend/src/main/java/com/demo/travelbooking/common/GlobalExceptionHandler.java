@@ -9,10 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * Maps domain exceptions to RFC 7807 "problem detail" responses so the API
- * returns structured, self-describing errors instead of stack traces.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
