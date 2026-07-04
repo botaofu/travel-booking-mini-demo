@@ -52,4 +52,4 @@
   <app-seat-map [flightId]="id" (booked)="onBooked()" />
 }
 
-<app-recent-bookings [flights]="flights()" />
+<app-recent-bookings [flights]="flights()" (changed)="onBookingsChanged()" />

@@ -10,7 +10,7 @@ flight seat, including under concurrent requests.
 | -------- | ----------------------------------------------------------- |
 | Backend  | Java 21 · Spring Boot 3 · Spring JDBC (`JdbcTemplate`) · H2 |
 | Frontend | Angular (standalone components, signals)                    |
-| Tests    | JUnit 5 · MockMvc · `TestRestTemplate` concurrency test     |
+| Tests    | JUnit 5 · MockMvc · `TestRestTemplate` · Vitest · Playwright |
 | API docs | OpenAPI 3 via springdoc (Swagger UI)                        |
 | Runtime  | Docker Compose                                              |
 
@@ -24,12 +24,15 @@ flight seat, including under concurrent requests.
   — sends concurrent HTTP requests for the same seat.
 - [`frontend/src/app/seat-map/`](frontend/src/app/seat-map/) — Angular seat map,
   booking form, success handling, and 409 conflict feedback.
+- [`frontend/src/app/recent-bookings/`](frontend/src/app/recent-bookings/) —
+  booking lookup, passenger-name edits, cancellation, and action error feedback.
 
 ```
 ┌────────────────┐  HTTP (dev proxy /api → :8080)  ┌──────────────────────────┐
 │    Angular     │ ───────────────────────────────▶│       Spring Boot        │
 │  flight list   │      GET  /api/flights          │  Controller → Service    │
 │   seat map     │      POST /api/bookings         │  → JdbcTemplate → H2     │
+│ recent bookings│      PATCH/DELETE bookings      │                          │
 └────────────────┘ ◀─────────────────────────────── │  UNIQUE(flight_id,seat) │
                         201 Created / 409 Conflict  └──────────────────────────┘
 ```
@@ -74,20 +77,43 @@ H2 console: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:travelbook
 | GET    | `/api/flights/{id}` | One flight including the full seat map (`booked` flags) |
 | POST   | `/api/bookings`     | Book a seat → `201`, `409`, `404` or `400`              |
 | GET    | `/api/bookings`     | All bookings (shown in the Recent bookings panel)       |
+| PATCH  | `/api/bookings/{id}` | Update the passenger name → `200`, `404` or `400`       |
+| DELETE | `/api/bookings/{id}` | Cancel a booking and free the seat → `204` or `404`     |
 
 ```bash
 curl http://localhost:8080/api/flights
 
 curl -X POST http://localhost:8080/api/bookings \
   -H "Content-Type: application/json" \
-  -d '{"flightId": 1, "seatNo": "3C", "passengerName": "Ada Lovelace"}'
+  -d '{"flightId": 1, "seatNo": "3C", "passengerName": "Anna Schmidt"}'
 # → 201 Created
 
 # run the same command again:
 # → 409 Conflict {"title":"Seat already booked","detail":"Seat 3C on flight 1 is already booked"}
+
+curl -X PATCH http://localhost:8080/api/bookings/1 \
+  -H "Content-Type: application/json" \
+  -d '{"passengerName": "Anna Meier"}'
+# → 200 OK
+
+curl -X DELETE http://localhost:8080/api/bookings/1
+# → 204 No Content
 ```
 
 Errors are returned as RFC 7807 problem details (`GlobalExceptionHandler`).
+
+## Booking management flow
+
+The UI keeps the booking flow compact:
+
+1. Select a flight.
+2. Choose a free seat and enter the passenger name.
+3. Book the seat.
+4. Use the Recent bookings panel to refresh, edit the passenger name, or cancel
+   the booking.
+
+When an edit or cancellation fails, the panel shows the HTTP status and backend
+problem detail so the cause is visible without opening developer tools.
 
 ## Double-booking prevention
 
@@ -129,20 +155,28 @@ application memory.
 
 ```bash
 cd backend
-./mvnw test          # 14 tests: API integration + concurrency
+./mvnw test
 
 cd frontend
 npm test -- --watch=false
 npm run build
+
+# With the app running:
+E2E_BASE_URL=http://localhost:4200 npm run test:e2e
 ```
 
 - `BookingApiIntegrationTest` — MockMvc against the seeded H2 database: flight
   list, seat map, `201`, `409`, `404` (unknown flight), `400` (validation and
-  seats outside the seat map), seat canonicalization (`3c` → `3C`, `04A` cannot
-  bypass the constraint) and passenger-name trimming. `@Transactional` rolls
-  every test back.
+  seats outside the seat map), passenger-name updates, cancellation, CORS
+  preflight coverage for booking management actions, seat canonicalization
+  (`3c` → `3C`, `04A` cannot bypass the constraint) and passenger-name
+  trimming. `@Transactional` rolls every test back.
 - `ConcurrentBookingTest` — the 20-thread race described above, over real HTTP
   on a random port.
+- `recent-bookings.spec.ts` — verifies edit, cancel, list reload, and detailed
+  action errors in the Angular panel.
+- `booking-management.spec.ts` — Playwright smoke test for edit and cancel
+  through the running UI.
 
 ## Concurrent booking check
 
@@ -169,7 +203,9 @@ frontend/
     booking-api.service.ts   HttpClient wrapper for the REST API
     flight-list/             flight table, selects a flight
     seat-map/                seat grid, booking form, load/409 error handling
-    recent-bookings/         table of the latest bookings
+    recent-bookings/         latest bookings, edit, cancel, action errors
+  e2e/                       booking management smoke test
+  playwright.config.ts       E2E target configuration
   Dockerfile
   nginx.conf                 serves the Angular build and proxies /api
   proxy.conf.json            /api → http://localhost:8080 in development

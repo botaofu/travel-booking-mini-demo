@@ -4,7 +4,9 @@ import java.sql.PreparedStatement;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -40,7 +42,7 @@ public class BookingRepository {
         }, keyHolder);
 
         long id = Objects.requireNonNull(keyHolder.getKey(), "no generated key returned").longValue();
-        return findById(id);
+        return findById(id).orElseThrow(() -> new BookingNotFoundException(id));
     }
 
     public Set<String> findBookedSeatNos(long flightId) {
@@ -52,7 +54,23 @@ public class BookingRepository {
         return jdbc.query("SELECT * FROM booking ORDER BY created_at, id", BOOKING_MAPPER);
     }
 
-    private Booking findById(long id) {
-        return jdbc.queryForObject("SELECT * FROM booking WHERE id = ?", BOOKING_MAPPER, id);
+    public Optional<Booking> findById(long id) {
+        try {
+            return Optional.ofNullable(jdbc.queryForObject("SELECT * FROM booking WHERE id = ?", BOOKING_MAPPER, id));
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<Booking> updatePassengerName(long id, String passengerName) {
+        int updated = jdbc.update("UPDATE booking SET passenger_name = ? WHERE id = ?", passengerName, id);
+        if (updated == 0) {
+            return Optional.empty();
+        }
+        return findById(id);
+    }
+
+    public boolean deleteById(long id) {
+        return jdbc.update("DELETE FROM booking WHERE id = ?", id) > 0;
     }
 }

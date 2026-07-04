@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Booking, BookingRequest, FlightDetail, FlightSummary } from './models';
+import {
+  Booking,
+  BookingRequest,
+  BookingUpdateRequest,
+  FlightDetail,
+  FlightSummary,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
@@ -21,5 +27,13 @@ export class BookingApi {
 
   getBookings(): Observable<Booking[]> {
     return this.http.get<Booking[]>('/api/bookings');
+  }
+
+  updateBooking(id: number, request: BookingUpdateRequest): Observable<Booking> {
+    return this.http.patch<Booking>(`/api/bookings/${id}`, request);
+  }
+
+  deleteBooking(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/bookings/${id}`);
   }
 }

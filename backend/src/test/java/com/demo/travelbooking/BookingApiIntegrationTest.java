@@ -2,7 +2,10 @@ package com.demo.travelbooking;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -165,5 +168,85 @@ class BookingApiIntegrationTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.passengerName").value("Trimmed Name"));
+    }
+
+    @Test
+    void updateBookingPassengerName_returnsUpdatedBooking() throws Exception {
+        mvc.perform(patch("/api/bookings/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"passengerName": "  Alice Updated  "}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.flightId").value(1))
+                .andExpect(jsonPath("$.seatNo").value("1A"))
+                .andExpect(jsonPath("$.passengerName").value("Alice Updated"));
+    }
+
+    @Test
+    void updateBooking_unknownBooking_returns404() throws Exception {
+        mvc.perform(patch("/api/bookings/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"passengerName": "Nobody"}
+                                """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Booking not found"));
+    }
+
+    @Test
+    void updateBooking_invalidPayload_returns400() throws Exception {
+        mvc.perform(patch("/api/bookings/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"passengerName": ""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Validation failed"))
+                .andExpect(jsonPath("$.detail").value(containsString("passengerName")));
+    }
+
+    @Test
+    void cancelBooking_existingBooking_returns204AndFreesSeat() throws Exception {
+        mvc.perform(delete("/api/bookings/1"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"flightId": 1, "seatNo": "1A", "passengerName": "New Passenger"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.seatNo").value("1A"));
+    }
+
+    @Test
+    void cancelBooking_unknownBooking_returns404() throws Exception {
+        mvc.perform(delete("/api/bookings/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Booking not found"));
+    }
+
+    @Test
+    void cors_allowsLocalhostPatchPreflight() throws Exception {
+        mvc.perform(options("/api/bookings/1")
+                        .header("Origin", "http://127.0.0.1:4201")
+                        .header("Access-Control-Request-Method", "PATCH")
+                        .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:4201"))
+                .andExpect(header().string("Access-Control-Allow-Methods", containsString("PATCH")));
+    }
+
+    @Test
+    void cors_allowsLocalhostDeletePreflight() throws Exception {
+        mvc.perform(options("/api/bookings/1")
+                        .header("Origin", "http://localhost:4200")
+                        .header("Access-Control-Request-Method", "DELETE")
+                        .header("Access-Control-Request-Headers", "content-type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"))
+                .andExpect(header().string("Access-Control-Allow-Methods", containsString("DELETE")));
     }
 }

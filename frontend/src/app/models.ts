@@ -39,6 +39,10 @@ export interface BookingRequest {
   passengerName: string;
 }
 
+export interface BookingUpdateRequest {
+  passengerName: string;
+}
+
 export interface ApiProblem {
   title: string;
   detail: string;

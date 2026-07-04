@@ -8,7 +8,7 @@
 | ------ | --------------------------------------------------------- |
 | 后端   | Java 21 · Spring Boot 3 · Spring JDBC (`JdbcTemplate`) · H2 |
 | 前端   | Angular（standalone 组件 + signals）                       |
-| 测试   | JUnit 5 · MockMvc · `TestRestTemplate` 并发测试            |
+| 测试   | JUnit 5 · MockMvc · `TestRestTemplate` · Vitest · Playwright |
 | API 文档 | springdoc 生成 OpenAPI 3（Swagger UI）                    |
 | 运行方式 | Docker Compose                                            |
 
@@ -18,6 +18,7 @@
 - `backend/src/main/java/com/demo/travelbooking/booking/BookingService.java`：创建预订，并把重复座位写入转成领域错误。
 - `backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java`：并发发送多个同座位预订请求。
 - `frontend/src/app/seat-map/`：Angular 座位图、订票表单、成功反馈和 409 冲突提示。
+- `frontend/src/app/recent-bookings/`：最近预订列表、乘客姓名修改、取消预订和操作错误提示。
 
 ## 快速启动
 
@@ -42,6 +43,40 @@ cd frontend && npm install && npm start
 
 打开 <http://localhost:4200>；Swagger UI 在 <http://localhost:8080/swagger-ui.html>。
 
+## REST API
+
+| 方法   | 路径                 | 说明                                      |
+| ------ | -------------------- | ----------------------------------------- |
+| GET    | `/api/flights`       | 航班列表和座位数量统计                    |
+| GET    | `/api/flights/{id}`  | 单个航班详情和完整座位图                  |
+| POST   | `/api/bookings`      | 创建预订                                  |
+| GET    | `/api/bookings`      | 查询所有预订                              |
+| PATCH  | `/api/bookings/{id}` | 修改乘客姓名                              |
+| DELETE | `/api/bookings/{id}` | 取消预订并释放座位                        |
+
+```bash
+curl -X POST http://localhost:8080/api/bookings \
+  -H "Content-Type: application/json" \
+  -d '{"flightId": 1, "seatNo": "3C", "passengerName": "Anna Schmidt"}'
+
+curl -X PATCH http://localhost:8080/api/bookings/1 \
+  -H "Content-Type: application/json" \
+  -d '{"passengerName": "Anna Meier"}'
+
+curl -X DELETE http://localhost:8080/api/bookings/1
+```
+
+错误响应使用 RFC 7807 problem detail 格式。
+
+## 页面流程
+
+1. 选择航班。
+2. 选择空座位并填写乘客姓名。
+3. 提交预订。
+4. 在 Recent bookings 面板里刷新、修改乘客姓名或取消预订。
+
+如果修改或取消失败，页面会显示 HTTP 状态码和后端返回的错误详情，方便直接定位原因。
+
 ## 防重复预订
 
 朴素做法——"先查座位是否空闲，再插入"——存在竞态窗口：两个请求可能都通过检查，然后都执行插入。本项目用数据库约束作为最终一致性保障：
@@ -63,10 +98,19 @@ cd frontend && npm install && npm start
 ## 测试
 
 ```bash
-cd backend && ./mvnw test    # 14 个测试：API 集成测试 + 并发测试
+cd backend && ./mvnw test
+
 cd frontend && npm test -- --watch=false
 cd frontend && npm run build
+
+# 应用启动后：
+cd frontend && E2E_BASE_URL=http://localhost:4200 npm run test:e2e
 ```
+
+- `BookingApiIntegrationTest`：覆盖航班查询、座位图、创建预订、重复座位冲突、修改乘客姓名、取消预订、校验错误、CORS 预检和座位号规范化。
+- `ConcurrentBookingTest`：20 个并发请求抢同一座位，验证数据库唯一约束。
+- `recent-bookings.spec.ts`：覆盖最近预订面板里的修改、取消、刷新和详细错误提示。
+- `booking-management.spec.ts`：通过真实页面完成一次修改乘客姓名和取消预订的 smoke test。
 
 ## 项目结构
 
@@ -80,7 +124,8 @@ backend/
 frontend/
   flight-list/       航班列表
   seat-map/          座位图 + 订票表单 + 加载/409 错误处理
-  recent-bookings/   最近订票记录面板
+  recent-bookings/   最近订票记录、修改、取消、操作错误提示
+  e2e/               预订管理 smoke test
   Dockerfile
   nginx.conf         提供 Angular 静态文件并代理 /api
   proxy.conf.json    开发期 /api 代理到 8080

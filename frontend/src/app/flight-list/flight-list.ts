@@ -9,12 +9,13 @@ import { SeatMap } from '../seat-map/seat-map';
   selector: 'app-flight-list',
   imports: [DatePipe, CurrencyPipe, SeatMap, RecentBookings],
   templateUrl: './flight-list.html',
-  styleUrl: './flight-list.css'
+  styleUrl: './flight-list.css',
 })
 export class FlightList {
   private readonly api = inject(BookingApi);
 
   private readonly recentBookings = viewChild.required(RecentBookings);
+  private readonly seatMap = viewChild(SeatMap);
 
   readonly flights = signal<FlightSummary[]>([]);
   readonly selectedFlightId = signal<number | null>(null);
@@ -30,7 +31,7 @@ export class FlightList {
         this.flights.set(flights);
         this.error.set(null);
       },
-      error: () => this.error.set('Could not load flights. Is the backend running on port 8080?')
+      error: () => this.error.set('Could not load flights. Is the backend running on port 8080?'),
     });
   }
 
@@ -41,5 +42,10 @@ export class FlightList {
   onBooked(): void {
     this.loadFlights();
     this.recentBookings().reload();
+  }
+
+  onBookingsChanged(): void {
+    this.loadFlights();
+    this.seatMap()?.refresh();
   }
 }

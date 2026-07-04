@@ -9,30 +9,85 @@
 
   @if (error(); as err) {
     <p class="message error">{{ err }}</p>
-  } @else if (bookings().length === 0) {
-    <p class="empty">No bookings yet — book a seat above to see it here.</p>
-  } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Flight</th>
-            <th>Seat</th>
-            <th>Passenger</th>
-            <th>Booked at</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (booking of bookings(); track booking.id) {
+  } @else if (message(); as note) {
+    <p
+      class="message"
+      [class.success]="note.kind === 'success'"
+      [class.error]="note.kind === 'error'"
+    >
+      {{ note.text }}
+    </p>
+  }
+
+  @if (!error()) {
+    @if (bookings().length === 0) {
+      <p class="empty">No bookings yet — book a seat above to see it here.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
             <tr>
-              <td class="flight-no">{{ flightNumber(booking.flightId) }}</td>
-              <td>{{ booking.seatNo }}</td>
-              <td>{{ booking.passengerName }}</td>
-              <td>{{ booking.createdAt | date: 'MMM d · HH:mm:ss' }}</td>
+              <th>Flight</th>
+              <th>Seat</th>
+              <th>Passenger</th>
+              <th>Booked at</th>
+              <th>Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            @for (booking of bookings(); track booking.id) {
+              <tr>
+                <td class="flight-no">{{ flightNumber(booking.flightId) }}</td>
+                <td>{{ booking.seatNo }}</td>
+                <td class="passenger-cell">
+                  @if (editingId() === booking.id) {
+                    <input
+                      type="text"
+                      [attr.name]="'passengerName-' + booking.id"
+                      [ngModel]="editPassengerName()"
+                      (ngModelChange)="editPassengerName.set($event)"
+                      [disabled]="busyId() === booking.id"
+                      aria-label="Passenger name"
+                    />
+                  } @else {
+                    {{ booking.passengerName }}
+                  }
+                </td>
+                <td>{{ booking.createdAt | date: 'MMM d · HH:mm:ss' }}</td>
+                <td class="actions">
+                  @if (editingId() === booking.id) {
+                    <button
+                      type="button"
+                      class="primary"
+                      [disabled]="busyId() === booking.id || !editPassengerName().trim()"
+                      (click)="saveEdit(booking)"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      [disabled]="busyId() === booking.id"
+                      (click)="closeEdit()"
+                    >
+                      Close
+                    </button>
+                  } @else {
+                    <button type="button" (click)="startEdit(booking)">Edit</button>
+                    <button
+                      type="button"
+                      class="danger"
+                      [disabled]="busyId() === booking.id"
+                      (click)="cancelBooking(booking)"
+                    >
+                      Cancel
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   }
 </section>

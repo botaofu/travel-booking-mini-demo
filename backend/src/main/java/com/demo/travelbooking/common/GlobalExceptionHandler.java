@@ -1,5 +1,6 @@
 package com.demo.travelbooking.common;
 
+import com.demo.travelbooking.booking.BookingNotFoundException;
 import com.demo.travelbooking.booking.InvalidSeatException;
 import com.demo.travelbooking.booking.SeatAlreadyBookedException;
 import com.demo.travelbooking.flight.FlightNotFoundException;
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleFlightNotFound(FlightNotFoundException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         problem.setTitle("Flight not found");
+        return problem;
+    }
+
+    @ExceptionHandler(BookingNotFoundException.class)
+    public ProblemDetail handleBookingNotFound(BookingNotFoundException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("Booking not found");
         return problem;
     }
 

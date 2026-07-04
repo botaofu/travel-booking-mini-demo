@@ -46,7 +46,7 @@
 
 table {
   width: 100%;
-  min-width: 560px;
+  min-width: 760px;
   border-collapse: collapse;
 }
 
@@ -76,7 +76,62 @@ tbody tr:last-child {
   font-weight: 700;
 }
 
-.message.error {
+.passenger-cell {
+  min-width: 12rem;
+}
+
+.passenger-cell input {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.55rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.passenger-cell input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: 0.45rem;
+  min-width: 10.5rem;
+}
+
+.actions button {
+  min-height: 2rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.actions button.primary {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.actions button.danger {
+  color: var(--error-text);
+  background: var(--error-bg);
+  border-color: #fecaca;
+}
+
+.actions button:disabled,
+.passenger-cell input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.message {
   margin: 1rem 1.25rem;
 }
 

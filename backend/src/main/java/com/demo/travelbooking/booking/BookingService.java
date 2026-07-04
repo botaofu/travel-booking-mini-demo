@@ -37,6 +37,19 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
+    @Transactional
+    public Booking updatePassengerName(long id, BookingUpdateRequest request) {
+        return bookingRepository.updatePassengerName(id, request.passengerName().trim())
+                .orElseThrow(() -> new BookingNotFoundException(id));
+    }
+
+    @Transactional
+    public void cancel(long id) {
+        if (!bookingRepository.deleteById(id)) {
+            throw new BookingNotFoundException(id);
+        }
+    }
+
     private String canonicalSeatNo(Flight flight, String rawSeatNo) {
         int row = Integer.parseInt(rawSeatNo.substring(0, rawSeatNo.length() - 1));
         int col = Character.toUpperCase(rawSeatNo.charAt(rawSeatNo.length() - 1)) - 'A';
