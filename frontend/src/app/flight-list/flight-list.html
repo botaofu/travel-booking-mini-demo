@@ -2,34 +2,51 @@
   <p class="message error">{{ err }}</p>
 }
 
-<table class="flights">
-  <thead>
-    <tr>
-      <th>Flight</th>
-      <th>Route</th>
-      <th>Departure</th>
-      <th>Price</th>
-      <th>Seats free</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (flight of flights(); track flight.id) {
-      <tr [class.active]="flight.id === selectedFlightId()">
-        <td class="flight-no">{{ flight.flightNumber }}</td>
-        <td>{{ flight.origin }} → {{ flight.destination }}</td>
-        <td>{{ flight.departureTime | date: 'MMM d, y · HH:mm' }}</td>
-        <td>{{ flight.price | currency: 'EUR' }}</td>
-        <td>{{ flight.seatsTotal - flight.seatsBooked }} / {{ flight.seatsTotal }}</td>
-        <td>
-          <button type="button" (click)="select(flight)">
-            {{ flight.id === selectedFlightId() ? 'Hide seats' : 'Book' }}
-          </button>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
+<section class="flight-panel">
+  <header class="panel-header">
+    <div>
+      <p class="section-label">Step 1 · Select a flight</p>
+      <h2>Available flights</h2>
+    </div>
+    <button type="button" class="refresh" (click)="loadFlights()">Refresh availability</button>
+  </header>
+
+  <div class="table-wrap">
+    <table class="flights">
+      <thead>
+        <tr>
+          <th>Flight</th>
+          <th>Route</th>
+          <th>Departure</th>
+          <th>Price</th>
+          <th>Availability</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (flight of flights(); track flight.id) {
+          <tr [class.active]="flight.id === selectedFlightId()">
+            <td class="flight-no">{{ flight.flightNumber }}</td>
+            <td>{{ flight.origin }} → {{ flight.destination }}</td>
+            <td>{{ flight.departureTime | date: 'MMM d, y · HH:mm' }}</td>
+            <td>{{ flight.price | currency: 'EUR' }}</td>
+            <td>
+              <span class="availability">
+                <strong>{{ flight.seatsTotal - flight.seatsBooked }}</strong>
+                <span>/ {{ flight.seatsTotal }} free</span>
+              </span>
+            </td>
+            <td>
+              <button type="button" (click)="select(flight)">
+                {{ flight.id === selectedFlightId() ? 'Hide seats' : 'Choose seats' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
 
 @if (selectedFlightId(); as id) {
   <app-seat-map [flightId]="id" (booked)="loadFlights()" />

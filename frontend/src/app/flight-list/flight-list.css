@@ -1,24 +1,69 @@
-.flights {
-  width: 100%;
-  border-collapse: collapse;
+.flight-panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+  margin: 0.1rem 0 0;
+  font-size: 1.1rem;
+}
+
+.section-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.refresh,
+.flights button {
+  border: none;
+  border-radius: 8px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.refresh {
+  padding: 0.45rem 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.flights {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
 }
 
 .flights th,
 .flights td {
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1.25rem;
   text-align: left;
 }
 
 .flights thead th {
-  background: #f9fafb;
-  font-size: 0.8rem;
+  background: var(--surface);
+  font-size: 0.76rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }
@@ -32,23 +77,42 @@
 }
 
 .flights tbody tr.active {
-  background: #eff6ff;
+  background: var(--accent-soft);
 }
 
 .flight-no {
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.availability {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.availability strong {
+  color: var(--success-text);
+}
+
+.availability span {
+  color: var(--muted);
 }
 
 .flights button {
-  padding: 0.4rem 1rem;
-  border: none;
-  border-radius: 8px;
+  min-width: 7.6rem;
+  padding: 0.48rem 0.8rem;
   background: var(--accent);
   color: #fff;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .flights button:hover {
   background: var(--accent-dark);
+}
+
+@media (max-width: 640px) {
+  .panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
