@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: travelbooking
+
+  datasource:
+    # In-memory H2 keeps the demo self-contained: no local DB install needed.
+    # DB_CLOSE_DELAY=-1 keeps the database alive as long as the JVM runs.
+    url: jdbc:h2:mem:travelbooking;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+  sql:
+    init:
+      mode: embedded # run schema.sql + data.sql on startup
+
+  h2:
+    console:
+      enabled: true # http://localhost:8080/h2-console (JDBC URL: jdbc:h2:mem:travelbooking)
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

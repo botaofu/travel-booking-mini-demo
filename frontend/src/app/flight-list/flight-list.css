@@ -1,0 +1,54 @@
+.flights {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+}
+
+.flights th,
+.flights td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.flights thead th {
+  background: #f9fafb;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.flights tbody tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.flights tbody tr:last-child {
+  border-bottom: none;
+}
+
+.flights tbody tr.active {
+  background: #eff6ff;
+}
+
+.flight-no {
+  font-weight: 600;
+}
+
+.flights button {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flights button:hover {
+  background: var(--accent-dark);
+}

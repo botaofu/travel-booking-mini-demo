@@ -1,0 +1,19 @@
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.7rem;
+}
+
+.page-header p {
+  margin: 0;
+  color: var(--muted);
+}

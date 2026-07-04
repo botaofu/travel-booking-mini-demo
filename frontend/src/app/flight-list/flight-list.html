@@ -1,0 +1,36 @@
+@if (error(); as err) {
+  <p class="message error">{{ err }}</p>
+}
+
+<table class="flights">
+  <thead>
+    <tr>
+      <th>Flight</th>
+      <th>Route</th>
+      <th>Departure</th>
+      <th>Price</th>
+      <th>Seats free</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (flight of flights(); track flight.id) {
+      <tr [class.active]="flight.id === selectedFlightId()">
+        <td class="flight-no">{{ flight.flightNumber }}</td>
+        <td>{{ flight.origin }} → {{ flight.destination }}</td>
+        <td>{{ flight.departureTime | date: 'MMM d, y · HH:mm' }}</td>
+        <td>{{ flight.price | currency: 'EUR' }}</td>
+        <td>{{ flight.seatsTotal - flight.seatsBooked }} / {{ flight.seatsTotal }}</td>
+        <td>
+          <button type="button" (click)="select(flight)">
+            {{ flight.id === selectedFlightId() ? 'Hide seats' : 'Book' }}
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+@if (selectedFlightId(); as id) {
+  <app-seat-map [flightId]="id" (booked)="loadFlights()" />
+}

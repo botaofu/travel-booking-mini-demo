@@ -1,0 +1,59 @@
+@if (flight(); as f) {
+  <section class="seat-card">
+    <header class="seat-card-header">
+      <div>
+        <h2>{{ f.flightNumber }} · {{ f.origin }} → {{ f.destination }}</h2>
+        <p class="subtitle">
+          {{ f.departureTime | date: 'MMM d, y · HH:mm' }} · {{ f.price | currency: 'EUR' }}
+        </p>
+      </div>
+      <button type="button" class="ghost" (click)="refresh()">↻ Refresh</button>
+    </header>
+
+    <div class="legend">
+      <span><i class="swatch free"></i> Free</span>
+      <span><i class="swatch selected"></i> Selected</span>
+      <span><i class="swatch booked"></i> Booked</span>
+    </div>
+
+    <div class="grid" [style.grid-template-columns]="'repeat(' + seatCols() + ', 3.2rem)'">
+      @for (seat of f.seats; track seat.seatNo) {
+        <button
+          type="button"
+          class="seat"
+          [class.booked]="seat.booked"
+          [class.selected]="seat.seatNo === selectedSeat()"
+          [disabled]="seat.booked"
+          (click)="selectSeat(seat.seatNo)"
+        >
+          {{ seat.seatNo }}
+        </button>
+      }
+    </div>
+
+    @if (selectedSeat(); as seat) {
+      <form class="booking-form" (submit)="$event.preventDefault(); book()">
+        <label for="passenger-name">Passenger name for seat {{ seat }}</label>
+        <div class="form-row">
+          <input
+            id="passenger-name"
+            name="passengerName"
+            [(ngModel)]="passengerName"
+            placeholder="e.g. Ada Lovelace"
+            autocomplete="name"
+            required
+          />
+          <button type="submit" [disabled]="saving() || !passengerName.trim()">
+            {{ saving() ? 'Booking…' : 'Book seat ' + seat }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (message(); as msg) {
+      <p class="message" [class.success]="msg.kind === 'success'" [class.error]="msg.kind === 'error'">
+        {{ msg.text }}
+      </p>
+    }
+  </section>
+}
