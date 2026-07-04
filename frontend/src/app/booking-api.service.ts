@@ -18,4 +18,8 @@ export class BookingApi {
   createBooking(request: BookingRequest): Observable<Booking> {
     return this.http.post<Booking>('/api/bookings', request);
   }
+
+  getBookings(): Observable<Booking[]> {
+    return this.http.get<Booking[]>('/api/bookings');
+  }
 }

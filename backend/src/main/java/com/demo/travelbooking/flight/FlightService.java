@@ -29,11 +29,11 @@ public class FlightService {
         List<SeatView> seats = new ArrayList<>();
         for (int row = 1; row <= flight.seatRows(); row++) {
             for (int col = 0; col < flight.seatCols(); col++) {
-                String seatNo = row + String.valueOf((char) ('A' + col));
+                String seatNo = Flight.seatNo(row, col);
                 seats.add(new SeatView(seatNo, bookedSeats.contains(seatNo)));
             }
         }
         return new FlightDetail(flight.id(), flight.flightNumber(), flight.origin(), flight.destination(),
-                flight.departureTime(), flight.price(), seats);
+                flight.departureTime(), flight.price(), flight.seatCols(), seats);
     }
 }

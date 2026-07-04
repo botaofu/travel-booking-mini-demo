@@ -210,3 +210,12 @@
     max-width: none;
   }
 }
+
+.retry {
+  margin-top: 0.75rem;
+}
+
+.loading {
+  margin: 0;
+  color: var(--muted);
+}

@@ -11,5 +11,6 @@ public record FlightDetail(
         String destination,
         LocalDateTime departureTime,
         BigDecimal price,
+        int seatCols,
         List<SeatView> seats) {
 }

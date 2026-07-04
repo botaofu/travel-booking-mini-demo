@@ -1,4 +1,9 @@
-@if (flight(); as f) {
+@if (loadError(); as err) {
+  <section class="seat-card">
+    <p class="message error">{{ err }}</p>
+    <button type="button" class="ghost retry" (click)="refresh()">Retry</button>
+  </section>
+} @else if (flight(); as f) {
   <section class="seat-card">
     <header class="seat-card-header">
       <div>
@@ -67,5 +72,9 @@
         {{ msg.text }}
       </p>
     }
+  </section>
+} @else if (loading()) {
+  <section class="seat-card">
+    <p class="loading">Loading seat map…</p>
   </section>
 }

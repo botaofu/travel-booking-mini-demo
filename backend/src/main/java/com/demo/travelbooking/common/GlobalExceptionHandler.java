@@ -1,5 +1,6 @@
 package com.demo.travelbooking.common;
 
+import com.demo.travelbooking.booking.InvalidSeatException;
 import com.demo.travelbooking.booking.SeatAlreadyBookedException;
 import com.demo.travelbooking.flight.FlightNotFoundException;
 import java.util.stream.Collectors;
@@ -26,10 +27,10 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ProblemDetail handleIllegalArgument(IllegalArgumentException e) {
+    @ExceptionHandler(InvalidSeatException.class)
+    public ProblemDetail handleInvalidSeat(InvalidSeatException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
-        problem.setTitle("Invalid request");
+        problem.setTitle("Invalid seat");
         return problem;
     }
 

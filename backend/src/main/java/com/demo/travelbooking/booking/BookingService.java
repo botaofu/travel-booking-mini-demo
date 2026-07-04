@@ -24,12 +24,7 @@ public class BookingService {
         Flight flight = flightRepository.findById(request.flightId())
                 .orElseThrow(() -> new FlightNotFoundException(request.flightId()));
 
-        String seatNo = request.seatNo().toUpperCase();
-        if (!seatExistsOnFlight(flight, seatNo)) {
-            throw new IllegalArgumentException(
-                    "Seat " + seatNo + " does not exist on flight " + flight.flightNumber());
-        }
-
+        String seatNo = canonicalSeatNo(flight, request.seatNo());
         try {
             return bookingRepository.insert(flight.id(), seatNo, request.passengerName().trim());
         } catch (DuplicateKeyException e) {
@@ -42,9 +37,14 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
-    private boolean seatExistsOnFlight(Flight flight, String seatNo) {
-        int row = Integer.parseInt(seatNo.substring(0, seatNo.length() - 1));
-        int col = seatNo.charAt(seatNo.length() - 1) - 'A';
-        return row >= 1 && row <= flight.seatRows() && col >= 0 && col < flight.seatCols();
+    // "02a" -> "2A": the UNIQUE constraint only holds if one physical seat
+    // always maps to one string.
+    private String canonicalSeatNo(Flight flight, String rawSeatNo) {
+        int row = Integer.parseInt(rawSeatNo.substring(0, rawSeatNo.length() - 1));
+        int col = Character.toUpperCase(rawSeatNo.charAt(rawSeatNo.length() - 1)) - 'A';
+        if (!flight.hasSeat(row, col)) {
+            throw new InvalidSeatException(rawSeatNo, flight.flightNumber());
+        }
+        return Flight.seatNo(row, col);
     }
 }

@@ -8,8 +8,8 @@ CREATE TABLE flight (
     destination    VARCHAR(3)     NOT NULL,
     departure_time TIMESTAMP      NOT NULL,
     price          DECIMAL(10, 2) NOT NULL,
-    seat_rows      INT            NOT NULL DEFAULT 5,
-    seat_cols      INT            NOT NULL DEFAULT 4
+    seat_rows      INT            NOT NULL DEFAULT 5 CHECK (seat_rows BETWEEN 1 AND 99),
+    seat_cols      INT            NOT NULL DEFAULT 4 CHECK (seat_cols BETWEEN 1 AND 26)
 );
 
 CREATE TABLE booking (

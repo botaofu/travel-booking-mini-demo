@@ -21,6 +21,7 @@ export interface FlightDetail {
   destination: string;
   departureTime: string;
   price: number;
+  seatCols: number;
   seats: SeatView[];
 }
 

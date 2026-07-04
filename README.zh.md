@@ -37,8 +37,9 @@ cd frontend && npm install && npm start
 朴素做法——"先查座位是否空闲，再插入"——存在**竞态窗口**：两个请求可能都通过了检查，然后都执行插入。本项目把防线放在**数据库层**：
 
 1. **唯一约束**：`booking` 表上 `UNIQUE (flight_id, seat_no)`。无论应用层怎么写，数据库物理上不可能存进两条同座位记录。
-2. **直接插入、不做预检查**：`BookingService.book()` 在事务里直接 INSERT。约束触发时 Spring 把 SQL 错误翻译成 `DuplicateKeyException`，service 再转成领域异常 `SeatAlreadyBookedException`。
-3. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"，并明确告诉用户座位图已刷新。
+2. **座位号规范化**：service 在插入前把座位号重建为规范形式（`"02a"` → `"2A"`），保证同一个物理座位永远对应同一个字符串，唯一约束才始终生效。
+3. **直接插入、不做预检查**：`BookingService.book()` 在事务里直接 INSERT。约束触发时 Spring 把 SQL 错误翻译成 `DuplicateKeyException`，service 再转成领域异常 `SeatAlreadyBookedException`。
+4. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"，并明确告诉用户座位图已刷新。
 
 `ConcurrentBookingTest` 用 20 个线程同时发真实 HTTP 请求抢同一座位：恰好 **1 个 201**、19 个 409、数据库里恰好 1 行。
 
@@ -52,7 +53,7 @@ cd frontend && npm install && npm start
 ## 测试
 
 ```bash
-cd backend && ./mvnw test    # 11 个测试：API 集成测试 + 并发测试
+cd backend && ./mvnw test    # 14 个测试：API 集成测试 + 并发测试
 cd frontend && npm test -- --watch=false
 cd frontend && npm run build
 ```
@@ -66,7 +67,8 @@ backend/
   common/    全局异常处理（RFC 7807）、CORS、OpenAPI 配置
   resources/ application.yml、schema.sql（唯一约束）、data.sql（种子数据）
 frontend/
-  flight-list/  航班列表
-  seat-map/     座位图 + 订票表单 + 409 处理
+  flight-list/       航班列表
+  seat-map/          座位图 + 订票表单 + 加载/409 错误处理
+  recent-bookings/   最近订票记录面板
   proxy.conf.json  开发期 /api 代理到 8080
 ```

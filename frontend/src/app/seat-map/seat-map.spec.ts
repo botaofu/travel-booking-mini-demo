@@ -20,6 +20,7 @@ describe('SeatMap', () => {
     destination: 'BER',
     departureTime: '2026-08-01T09:15:00',
     price: 89.99,
+    seatCols: 2,
     seats: [
       { seatNo: '1A', booked: false },
       { seatNo: '1B', booked: false },

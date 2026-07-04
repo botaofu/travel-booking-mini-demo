@@ -1,17 +1,20 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { BookingApi } from '../booking-api.service';
 import { FlightSummary } from '../models';
+import { RecentBookings } from '../recent-bookings/recent-bookings';
 import { SeatMap } from '../seat-map/seat-map';
 
 @Component({
   selector: 'app-flight-list',
-  imports: [DatePipe, CurrencyPipe, SeatMap],
+  imports: [DatePipe, CurrencyPipe, SeatMap, RecentBookings],
   templateUrl: './flight-list.html',
   styleUrl: './flight-list.css'
 })
 export class FlightList {
   private readonly api = inject(BookingApi);
+
+  private readonly recentBookings = viewChild.required(RecentBookings);
 
   readonly flights = signal<FlightSummary[]>([]);
   readonly selectedFlightId = signal<number | null>(null);
@@ -33,5 +36,10 @@ export class FlightList {
 
   select(flight: FlightSummary): void {
     this.selectedFlightId.set(this.selectedFlightId() === flight.id ? null : flight.id);
+  }
+
+  onBooked(): void {
+    this.loadFlights();
+    this.recentBookings().reload();
   }
 }

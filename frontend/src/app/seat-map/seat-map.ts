@@ -18,14 +18,13 @@ export class SeatMap {
   readonly booked = output<void>();
 
   readonly flight = signal<FlightDetail | null>(null);
+  readonly loading = signal(false);
+  readonly loadError = signal<string | null>(null);
   readonly selectedSeat = signal<string | null>(null);
   readonly saving = signal(false);
   readonly message = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
 
-  readonly seatCols = computed(() => {
-    const flight = this.flight();
-    return flight ? new Set(flight.seats.map((s) => s.seatNo.slice(-1))).size : 4;
-  });
+  readonly seatCols = computed(() => this.flight()?.seatCols ?? 4);
   readonly bookedSeats = computed(() => this.flight()?.seats.filter((seat) => seat.booked).length ?? 0);
 
   passengerName = '';
@@ -58,31 +57,42 @@ export class SeatMap {
     this.saving.set(true);
     this.api.createBooking({ flightId: this.flightId(), seatNo, passengerName }).subscribe({
       next: (booking) => {
-        this.saving.set(false);
-        this.selectedSeat.set(null);
-        this.message.set({
+        this.settle({
           kind: 'success',
           text: `Seat ${booking.seatNo} booked for ${booking.passengerName}.`
         });
-        this.load(this.flightId());
-        this.booked.emit();
       },
       error: (err: HttpErrorResponse) => {
-        this.saving.set(false);
-        this.selectedSeat.set(null);
         const problem = err.error as ApiProblem | null;
         const text =
           err.status === 409
             ? `${problem?.detail ?? 'Seat is already booked'} — someone else was faster. Seat map refreshed.`
             : (problem?.detail ?? 'Booking failed. Is the backend running?');
-        this.message.set({ kind: 'error', text });
-        this.load(this.flightId());
-        this.booked.emit();
+        this.settle({ kind: 'error', text });
       }
     });
   }
 
+  private settle(message: { kind: 'success' | 'error'; text: string }): void {
+    this.saving.set(false);
+    this.selectedSeat.set(null);
+    this.message.set(message);
+    this.load(this.flightId());
+    this.booked.emit();
+  }
+
   private load(id: number): void {
-    this.api.getFlight(id).subscribe((flight) => this.flight.set(flight));
+    this.loading.set(true);
+    this.api.getFlight(id).subscribe({
+      next: (flight) => {
+        this.flight.set(flight);
+        this.loading.set(false);
+        this.loadError.set(null);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.loadError.set('Could not load the seat map. Check that the backend is running, then retry.');
+      }
+    });
   }
 }

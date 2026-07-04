@@ -66,7 +66,7 @@ H2 console: <http://localhost:8080/h2-console> (JDBC URL `jdbc:h2:mem:travelbook
 | GET    | `/api/flights`      | All flights with `seatsTotal` / `seatsBooked` counters  |
 | GET    | `/api/flights/{id}` | One flight including the full seat map (`booked` flags) |
 | POST   | `/api/bookings`     | Book a seat → `201`, `409`, `404` or `400`              |
-| GET    | `/api/bookings`     | All bookings                                            |
+| GET    | `/api/bookings`     | All bookings (shown in the Recent bookings panel)       |
 
 ```bash
 curl http://localhost:8080/api/flights
@@ -91,11 +91,15 @@ closes that window at the **database** level:
 1. **UNIQUE constraint** — `booking` has `UNIQUE (flight_id, seat_no)`
    ([schema.sql](backend/src/main/resources/schema.sql)). Whatever the
    application does, the database physically cannot store the same seat twice.
-2. **Insert-first, no pre-check** — `BookingService.book()` runs in a
+2. **Canonical seat numbers** — the service rebuilds the seat string in one
+   canonical form before inserting (`"02a"` → `"2A"`), so every request for the
+   same physical seat produces the same string and the constraint always
+   applies.
+3. **Insert-first, no pre-check** — `BookingService.book()` runs in a
    transaction and inserts directly. If the constraint fires, Spring translates
    the SQL error into `DuplicateKeyException`, which the service converts into
    the domain exception `SeatAlreadyBookedException`.
-3. **Meaningful API error** — `GlobalExceptionHandler` maps that exception to
+4. **Meaningful API error** — `GlobalExceptionHandler` maps that exception to
    **409 Conflict**, and the Angular UI tells the user someone else was faster
    and refreshes the seat map.
 
@@ -119,7 +123,7 @@ application memory.
 
 ```bash
 cd backend
-./mvnw test          # 11 tests: API integration + concurrency
+./mvnw test          # 14 tests: API integration + concurrency
 
 cd frontend
 npm test -- --watch=false
@@ -128,7 +132,9 @@ npm run build
 
 - `BookingApiIntegrationTest` — MockMvc against the seeded H2 database: flight
   list, seat map, `201`, `409`, `404` (unknown flight), `400` (validation and
-  seats outside the seat map). `@Transactional` rolls every test back.
+  seats outside the seat map), seat canonicalization (`3c` → `3C`, `04A` cannot
+  bypass the constraint) and passenger-name trimming. `@Transactional` rolls
+  every test back.
 - `ConcurrentBookingTest` — the 20-thread race described above, over real HTTP
   on a random port.
 
@@ -159,7 +165,8 @@ frontend/
   src/app/
     booking-api.service.ts   HttpClient wrapper for the REST API
     flight-list/             flight table, selects a flight
-    seat-map/                seat grid, booking form, 409 handling
+    seat-map/                seat grid, booking form, load/409 error handling
+    recent-bookings/         table of the latest bookings
   proxy.conf.json            /api → http://localhost:8080 in development
 ```
 

@@ -1,0 +1,38 @@
+<section class="bookings-panel">
+  <header class="panel-header">
+    <div>
+      <p class="section-label">Step 3 · Bookings</p>
+      <h2>Recent bookings</h2>
+    </div>
+    <button type="button" class="refresh" (click)="reload()">Refresh</button>
+  </header>
+
+  @if (error(); as err) {
+    <p class="message error">{{ err }}</p>
+  } @else if (bookings().length === 0) {
+    <p class="empty">No bookings yet — book a seat above to see it here.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Flight</th>
+            <th>Seat</th>
+            <th>Passenger</th>
+            <th>Booked at</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (booking of bookings(); track booking.id) {
+            <tr>
+              <td class="flight-no">{{ flightNumber(booking.flightId) }}</td>
+              <td>{{ booking.seatNo }}</td>
+              <td>{{ booking.passengerName }}</td>
+              <td>{{ booking.createdAt | date: 'MMM d · HH:mm:ss' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

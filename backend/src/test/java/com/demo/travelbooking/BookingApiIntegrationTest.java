@@ -41,6 +41,7 @@ class BookingApiIntegrationTest {
         mvc.perform(get("/api/flights/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.flightNumber").value("LH1234"))
+                .andExpect(jsonPath("$.seatCols").value(4))
                 .andExpect(jsonPath("$.seats", hasSize(20)))
                 .andExpect(jsonPath("$.seats[0].seatNo").value("1A"))
                 .andExpect(jsonPath("$.seats[0].booked").value(true))
@@ -125,5 +126,44 @@ class BookingApiIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Validation failed"))
                 .andExpect(jsonPath("$.detail").value(containsString("seatNo")))
                 .andExpect(jsonPath("$.detail").value(containsString("passengerName")));
+    }
+
+    @Test
+    void createBooking_lowercaseSeat_isStoredInCanonicalForm() throws Exception {
+        mvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"flightId": 3, "seatNo": "3c", "passengerName": "Lower Case"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.seatNo").value("3C"));
+    }
+
+    @Test
+    void createBooking_zeroPaddedSeat_cannotBypassUniqueConstraint() throws Exception {
+        mvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"flightId": 3, "seatNo": "4A", "passengerName": "First User"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.seatNo").value("4A"));
+        mvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"flightId": 3, "seatNo": "04A", "passengerName": "Second User"}
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void createBooking_passengerNameIsTrimmed() throws Exception {
+        mvc.perform(post("/api/bookings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"flightId": 3, "seatNo": "5A", "passengerName": "  Trimmed Name  "}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.passengerName").value("Trimmed Name"));
     }
 }
