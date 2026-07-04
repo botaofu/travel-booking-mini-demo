@@ -2,25 +2,37 @@
   <section class="seat-card">
     <header class="seat-card-header">
       <div>
+        <p class="section-label">Step 2 · Choose a seat</p>
         <h2>{{ f.flightNumber }} · {{ f.origin }} → {{ f.destination }}</h2>
         <p class="subtitle">
           {{ f.departureTime | date: 'MMM d, y · HH:mm' }} · {{ f.price | currency: 'EUR' }}
         </p>
       </div>
-      <button type="button" class="ghost" (click)="refresh()">↻ Refresh</button>
+      <button type="button" class="ghost" (click)="refresh()">Refresh seats</button>
     </header>
 
-    <div class="legend">
+    <div class="seat-summary">
+      <strong>{{ f.seats.length - bookedSeats() }} seats free</strong>
+      <span>{{ bookedSeats() }} booked · {{ f.seats.length }} total</span>
+    </div>
+
+    <p class="demo-note">
+      Race demo: open this app twice, pick the same free seat, and submit in both windows.
+      The second request returns 409 and this seat map refreshes.
+    </p>
+
+    <div class="legend" aria-label="Seat status legend">
       <span><i class="swatch free"></i> Free</span>
       <span><i class="swatch selected"></i> Selected</span>
       <span><i class="swatch booked"></i> Booked</span>
     </div>
 
-    <div class="grid" [style.grid-template-columns]="'repeat(' + seatCols() + ', 3.2rem)'">
+    <div class="grid" [style.grid-template-columns]="'repeat(' + seatCols() + ', minmax(2.8rem, 3.4rem))'">
       @for (seat of f.seats; track seat.seatNo) {
         <button
           type="button"
           class="seat"
+          [attr.aria-pressed]="seat.seatNo === selectedSeat()"
           [class.booked]="seat.booked"
           [class.selected]="seat.seatNo === selectedSeat()"
           [disabled]="seat.booked"
@@ -44,7 +56,7 @@
             required
           />
           <button type="submit" [disabled]="saving() || !passengerName.trim()">
-            {{ saving() ? 'Booking…' : 'Book seat ' + seat }}
+            {{ saving() ? 'Booking...' : 'Book seat ' + seat }}
           </button>
         </div>
       </form>

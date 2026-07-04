@@ -28,6 +28,7 @@ export class SeatMap {
     const flight = this.flight();
     return flight ? new Set(flight.seats.map((s) => s.seatNo.slice(-1))).size : 4;
   });
+  readonly bookedSeats = computed(() => this.flight()?.seats.filter((seat) => seat.booked).length ?? 0);
 
   passengerName = '';
 
@@ -75,7 +76,7 @@ export class SeatMap {
         const problem = err.error as ApiProblem | null;
         const text =
           err.status === 409
-            ? `${problem?.detail ?? 'Seat is already booked'} — someone else was faster!`
+            ? `${problem?.detail ?? 'Seat is already booked'} — someone else was faster. Seat map refreshed.`
             : (problem?.detail ?? 'Booking failed. Is the backend running?');
         this.message.set({ kind: 'error', text });
         // Refresh so a seat lost to a concurrent booking immediately shows as taken.

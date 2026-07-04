@@ -1,10 +1,10 @@
 .seat-card {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
 }
 
 .seat-card-header {
@@ -15,8 +15,17 @@
 }
 
 .seat-card-header h2 {
-  margin: 0;
+  margin: 0.1rem 0 0;
   font-size: 1.15rem;
+}
+
+.section-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .subtitle {
@@ -26,11 +35,13 @@
 }
 
 .ghost {
-  padding: 0.4rem 0.9rem;
-  background: transparent;
+  flex: 0 0 auto;
+  padding: 0.45rem 0.75rem;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text);
+  font-weight: 650;
   cursor: pointer;
 }
 
@@ -39,10 +50,37 @@
   color: var(--accent);
 }
 
+.seat-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.seat-summary strong {
+  color: var(--success-text);
+}
+
+.seat-summary span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.demo-note {
+  margin: 0.85rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  line-height: 1.5;
+}
+
 .legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
-  margin: 1rem 0;
+  margin: 1rem 0 0.9rem;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -77,9 +115,13 @@
   display: grid;
   gap: 0.5rem;
   justify-content: start;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .seat {
+  width: 100%;
+  min-width: 2.8rem;
   height: 3.2rem;
   border: 1.5px solid var(--accent);
   border-radius: 8px 8px 12px 12px;
@@ -91,7 +133,7 @@
 }
 
 .seat:hover:not(:disabled) {
-  background: #eff6ff;
+  background: var(--accent-soft);
 }
 
 .seat.selected {
@@ -100,9 +142,9 @@
 }
 
 .seat.booked {
-  background: #d1d5db;
-  border-color: #d1d5db;
-  color: #6b7280;
+  background: #d8dee8;
+  border-color: #d8dee8;
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -153,4 +195,18 @@
 .form-row button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .seat-card-header,
+  .form-row {
+    flex-direction: column;
+  }
+
+  .ghost,
+  .form-row input,
+  .form-row button {
+    width: 100%;
+    max-width: none;
+  }
 }
