@@ -16,10 +16,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Full-stack API tests through the MVC layer against the seeded H2 database.
- * {@code @Transactional} rolls each test back so tests cannot affect each other.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -28,14 +24,11 @@ class BookingApiIntegrationTest {
     @Autowired
     private MockMvc mvc;
 
-    // --- GET /api/flights -------------------------------------------------
-
     @Test
     void listFlights_returnsSeededFlightsWithSeatCounts() throws Exception {
         mvc.perform(get("/api/flights"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(4)))
-                // first flight by departure time is LH1234 with 2 seeded bookings
                 .andExpect(jsonPath("$[0].flightNumber").value("LH1234"))
                 .andExpect(jsonPath("$[0].origin").value("MUC"))
                 .andExpect(jsonPath("$[0].destination").value("BER"))
@@ -43,15 +36,12 @@ class BookingApiIntegrationTest {
                 .andExpect(jsonPath("$[0].seatsBooked").value(2));
     }
 
-    // --- GET /api/flights/{id} --------------------------------------------
-
     @Test
     void flightDetail_containsFullSeatMapWithBookedFlags() throws Exception {
         mvc.perform(get("/api/flights/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.flightNumber").value("LH1234"))
                 .andExpect(jsonPath("$.seats", hasSize(20)))
-                // seat 1A is seeded as booked, 1B is free
                 .andExpect(jsonPath("$.seats[0].seatNo").value("1A"))
                 .andExpect(jsonPath("$.seats[0].booked").value(true))
                 .andExpect(jsonPath("$.seats[1].seatNo").value("1B"))
@@ -64,8 +54,6 @@ class BookingApiIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Flight not found"));
     }
-
-    // --- POST /api/bookings -----------------------------------------------
 
     @Test
     void createBooking_freeSeat_returns201WithLocation() throws Exception {
@@ -84,7 +72,6 @@ class BookingApiIntegrationTest {
 
     @Test
     void createBooking_seatAlreadyBooked_returns409() throws Exception {
-        // seat 1A on flight 1 is seeded as booked
         mvc.perform(post("/api/bookings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -118,7 +105,6 @@ class BookingApiIntegrationTest {
 
     @Test
     void createBooking_seatOutsideSeatMap_returns400() throws Exception {
-        // flight 1 only has rows 1-5, so row 9 does not exist
         mvc.perform(post("/api/bookings")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

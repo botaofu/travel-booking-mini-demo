@@ -18,10 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * The core scenario of this demo: many clients race for the same seat over
- * real HTTP, and the database UNIQUE constraint guarantees exactly one wins.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ConcurrentBookingTest {
 
@@ -45,7 +41,7 @@ class ConcurrentBookingTest {
                 final int passenger = i;
                 pool.submit(() -> {
                     try {
-                        startGun.await(); // line all threads up, then fire at once
+                        startGun.await();
                         statusCodes.add(postBooking(3L, "5D", "Passenger " + passenger));
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
