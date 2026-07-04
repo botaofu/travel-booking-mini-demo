@@ -12,6 +12,7 @@
 | 前端   | Angular（standalone 组件 + signals）                       |
 | 测试   | JUnit 5 · MockMvc · `TestRestTemplate` 并发测试            |
 | API 文档 | springdoc 生成 OpenAPI 3（Swagger UI）                    |
+| 运行方式 | Docker Compose                                            |
 
 ## 关键实现文件
 
@@ -21,6 +22,17 @@
 - `frontend/src/app/seat-map/`：Angular 座位图、订票表单、成功反馈和 409 冲突提示。
 
 ## 快速启动
+
+使用 Docker 启动前后端：
+
+```bash
+docker compose up --build
+```
+
+打开 <http://localhost:4200>。前端容器会提供 Angular 页面，并把 `/api`
+请求代理到后端容器。Swagger UI 在 <http://localhost:8080/swagger-ui.html>。
+
+不使用 Docker 时也可以本地启动：
 
 ```bash
 # 后端（8080 端口，H2 内存数据库，无需安装任何数据库）
@@ -66,9 +78,13 @@ backend/
   booking/   订票（@Transactional + DuplicateKeyException → 409）
   common/    全局异常处理（RFC 7807）、CORS、OpenAPI 配置
   resources/ application.yml、schema.sql（唯一约束）、data.sql（种子数据）
+  Dockerfile
 frontend/
   flight-list/       航班列表
   seat-map/          座位图 + 订票表单 + 加载/409 错误处理
   recent-bookings/   最近订票记录面板
-  proxy.conf.json  开发期 /api 代理到 8080
+  Dockerfile
+  nginx.conf         提供 Angular 静态文件并代理 /api
+  proxy.conf.json    开发期 /api 代理到 8080
+docker-compose.yml   前后端一键启动
 ```

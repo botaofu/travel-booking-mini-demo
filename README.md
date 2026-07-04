@@ -18,6 +18,7 @@ platform.
 | Frontend | Angular (standalone components, signals)                    |
 | Tests    | JUnit 5 · MockMvc · `TestRestTemplate` concurrency test     |
 | API docs | OpenAPI 3 via springdoc (Swagger UI)                        |
+| Runtime  | Docker Compose                                              |
 
 ## Key implementation files
 
@@ -40,6 +41,18 @@ platform.
 ```
 
 ## Quick start
+
+Run both services with Docker:
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:4200>. The frontend container serves the Angular app and
+proxies `/api` requests to the backend container. Swagger UI is available at
+<http://localhost:8080/swagger-ui.html>.
+
+For local development without Docker:
 
 Backend (port 8080, no local database needed — H2 runs in memory):
 
@@ -161,13 +174,17 @@ backend/
     common/    GlobalExceptionHandler (RFC 7807), CorsConfig, OpenApiConfig
   src/main/resources/   application.yml, schema.sql (UNIQUE constraint), data.sql
   src/test/java/        BookingApiIntegrationTest, ConcurrentBookingTest
+  Dockerfile
 frontend/
   src/app/
     booking-api.service.ts   HttpClient wrapper for the REST API
     flight-list/             flight table, selects a flight
     seat-map/                seat grid, booking form, load/409 error handling
     recent-bookings/         table of the latest bookings
+  Dockerfile
+  nginx.conf                 serves the Angular build and proxies /api
   proxy.conf.json            /api → http://localhost:8080 in development
+docker-compose.yml           backend + frontend runtime
 ```
 
 ## Extension notes
