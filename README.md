@@ -1,9 +1,14 @@
 # Travel Booking Mini Demo
 
-A small full-stack demo built to practice **frontend–backend integration** and a
-realistic **booking scenario**: multiple users book seats on the same flight, and
-the backend guarantees that **no seat can ever be double-booked** — even under
-concurrent requests.
+A small full-stack demo for an **ASE-style travel-booking scenario**. It shows an
+Angular frontend talking to a Spring Boot REST API while the backend guarantees
+that the same flight seat cannot be booked twice, even under concurrent
+requests.
+
+The project is intentionally compact: it demonstrates **frontend-backend
+integration**, **JDBC/database correctness**, meaningful **409 Conflict** errors,
+and testable booking behavior rather than trying to become a full travel
+platform.
 
 > 中文说明请见 [README.zh.md](README.zh.md)
 
@@ -13,6 +18,17 @@ concurrent requests.
 | Frontend | Angular (standalone components, signals)                    |
 | Tests    | JUnit 5 · MockMvc · `TestRestTemplate` concurrency test     |
 | API docs | OpenAPI 3 via springdoc (Swagger UI)                        |
+
+## What to look at first
+
+- [`schema.sql`](backend/src/main/resources/schema.sql) — `UNIQUE (flight_id, seat_no)`
+  is the final guard against duplicate bookings.
+- [`BookingService.java`](backend/src/main/java/com/demo/travelbooking/booking/BookingService.java)
+  — inserts first and translates duplicate key errors into a domain conflict.
+- [`ConcurrentBookingTest.java`](backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java)
+  — fires concurrent real HTTP requests and proves only one request can win.
+- [`frontend/src/app/seat-map/`](frontend/src/app/seat-map/) — Angular seat map,
+  booking form, success handling, and 409 conflict feedback.
 
 ```
 ┌────────────────┐  HTTP (dev proxy /api → :8080)  ┌──────────────────────────┐
@@ -106,7 +122,8 @@ cd backend
 ./mvnw test          # 11 tests: API integration + concurrency
 
 cd frontend
-npm test             # component tests (vitest)
+npm test -- --watch=false
+npm run build
 ```
 
 - `BookingApiIntegrationTest` — MockMvc against the seeded H2 database: flight
@@ -121,8 +138,12 @@ npm test             # component tests (vitest)
    windows side by side.
 2. In both windows open the same flight and click the same free seat.
 3. Book it in window 1 → success, seat turns gray.
-4. Book it in window 2 → *“Seat … is already booked — someone else was faster!”*
-   and the seat map refreshes.
+4. Book it in window 2 → *“Seat ... is already booked — someone else was faster.
+   Seat map refreshed.”*
+
+That short demo is the point of the project: the Angular UI shows the race, but
+the correctness guarantee lives in the database and is verified by a backend
+concurrency test.
 
 ## Project structure
 

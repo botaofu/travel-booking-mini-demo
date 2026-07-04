@@ -2,7 +2,9 @@
 
 > 英文版（对外展示用）见 [README.md](README.md)。这份中文版除了内容对照，还额外整理了**面试讲解思路**。
 
-一个小而完整的全栈 Demo，练习**前后端集成**和真实的**订票场景**：多个用户同时订同一航班的座位，后端保证**同一个座位绝不会被订两次**——即使请求完全并发。
+一个面向 **ASE travel-booking 场景**的小型全栈 Demo：Angular 前端调用 Spring Boot REST API，后端用数据库唯一约束保证**同一个航班座位绝不会被订两次**，即使请求完全并发。
+
+这个项目不是想做完整旅游平台，而是集中展示 ASE 相关的能力：**frontend-backend integration**、Spring Boot REST API、JdbcTemplate、数据库一致性、409 Conflict 错误处理，以及可验证的并发测试。
 
 | 层级   | 技术                                                      |
 | ------ | --------------------------------------------------------- |
@@ -10,6 +12,13 @@
 | 前端   | Angular（standalone 组件 + signals）                       |
 | 测试   | JUnit 5 · MockMvc · `TestRestTemplate` 并发测试            |
 | API 文档 | springdoc 生成 OpenAPI 3（Swagger UI）                    |
+
+## ASE 看点：先看哪里
+
+- `backend/src/main/resources/schema.sql`：`UNIQUE (flight_id, seat_no)` 是防止重复订座的最后防线。
+- `backend/src/main/java/com/demo/travelbooking/booking/BookingService.java`：直接 insert，不做有竞态窗口的 check-then-insert；唯一约束冲突会被转成领域异常。
+- `backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java`：20 个线程同时抢同一座位，证明只有 1 个请求成功。
+- `frontend/src/app/seat-map/`：Angular 座位图、订票表单、成功反馈和 409 冲突提示。
 
 ## 快速启动
 
@@ -29,14 +38,14 @@ cd frontend && npm install && npm start
 
 1. **唯一约束**：`booking` 表上 `UNIQUE (flight_id, seat_no)`。无论应用层怎么写，数据库物理上不可能存进两条同座位记录。
 2. **直接插入、不做预检查**：`BookingService.book()` 在事务里直接 INSERT。约束触发时 Spring 把 SQL 错误翻译成 `DuplicateKeyException`，service 再转成领域异常 `SeatAlreadyBookedException`。
-3. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"并自动刷新座位图。
+3. **有意义的 API 错误**：`GlobalExceptionHandler` 把它映射为 **409 Conflict**（RFC 7807 格式），前端提示"有人手更快"，并明确告诉用户座位图已刷新。
 
 `ConcurrentBookingTest` 用 20 个线程同时发真实 HTTP 请求抢同一座位：恰好 **1 个 201**、19 个 409、数据库里恰好 1 行。
 
 ## 面试讲解思路
 
 **30 秒电梯陈述：**
-"我做了一个订票 Demo 专门研究双重预订问题。核心思路是：应用层的 check-then-insert 有竞态窗口，所以我把一致性防线放在数据库唯一约束上，直接插入并把约束冲突翻译成 409。我还写了一个 20 线程的并发测试证明恰好只有一个请求成功。"
+"我做了一个贴近 ASE travel-booking 场景的小型全栈 Demo。Angular 前端通过 REST API 调 Spring Boot 后端，后端用 JdbcTemplate 写入 H2 数据库。核心问题是双重预订：应用层 check-then-insert 有竞态窗口，所以我把一致性防线放在数据库唯一约束上，直接插入并把约束冲突翻译成 409。我还写了一个 20 线程并发测试，证明同一座位恰好只有一个请求成功。"
 
 **可能的追问及回答要点：**
 
@@ -56,13 +65,14 @@ cd frontend && npm install && npm start
 1. 前后端都启动，开**两个**浏览器窗口并排放。
 2. 两个窗口打开同一航班、点同一个空座位。
 3. 窗口 1 提交 → 成功，座位变灰。
-4. 窗口 2 提交 → "Seat … is already booked — someone else was faster!"，座位图自动刷新。
+4. 窗口 2 提交 → "Seat ... is already booked — someone else was faster. Seat map refreshed."，座位图自动刷新。
 
 ## 测试
 
 ```bash
 cd backend && ./mvnw test    # 11 个测试：API 集成测试 + 并发测试
-cd frontend && npm test      # 前端组件测试（vitest）
+cd frontend && npm test -- --watch=false
+cd frontend && npm run build
 ```
 
 ## 项目结构
