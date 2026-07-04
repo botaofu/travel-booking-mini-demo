@@ -10,7 +10,6 @@ frontend/node_modules/
 .idea/
 .vscode/
 *.iml
-.claude/
 
 # OS
 .DS_Store
