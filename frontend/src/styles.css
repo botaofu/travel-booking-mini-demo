@@ -1,17 +1,22 @@
 /* Global styles and design tokens */
 
 :root {
-  --bg: #f4f6fb;
+  --bg: #f5f7fb;
+  --surface: #f8fafc;
   --card: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
+  --text: #172033;
+  --muted: #64748b;
   --accent: #2563eb;
-  --accent-dark: #1e40af;
-  --success-bg: #f0fdf4;
-  --success-text: #15803d;
+  --accent-dark: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --success-bg: #ecfdf5;
+  --success-text: #047857;
   --error-bg: #fef2f2;
   --error-text: #b91c1c;
-  --border: #e5e7eb;
+  --warning-bg: #fff7ed;
+  --warning-text: #c2410c;
+  --border: #dbe3ee;
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08);
 }
 
 * {

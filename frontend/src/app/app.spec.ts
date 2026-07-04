@@ -23,4 +23,15 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Travel Booking Mini Demo');
   });
+
+  it('should frame the demo for ASE reviewers', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent).toContain('Travel Booking Mini Demo');
+    expect(compiled.textContent).toContain('ASE full-stack showcase');
+    expect(compiled.textContent).toContain('Spring Boot REST API');
+    expect(compiled.textContent).toContain('Database-backed seat locking');
+  });
 });

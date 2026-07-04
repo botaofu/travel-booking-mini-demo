@@ -1,10 +1,27 @@
 <main class="container">
-  <header class="page-header">
-    <h1>✈️ Travel Booking Mini Demo</h1>
-    <p>
-      Pick a flight and choose a seat — the backend guarantees that no seat can
-      ever be booked twice, even under concurrent requests.
-    </p>
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">ASE full-stack showcase</p>
+      <h1>Travel Booking Mini Demo</h1>
+      <p class="lede">
+        A small Angular + Spring Boot booking flow that demonstrates frontend-backend
+        integration and database-backed protection against double-booked seats.
+      </p>
+      <div class="proof-points" aria-label="Technical proof points">
+        <span>Spring Boot REST API</span>
+        <span>Angular seat booking UI</span>
+        <span>Database-backed seat locking</span>
+        <span>Concurrency test</span>
+      </div>
+    </div>
+    <aside class="demo-card" aria-label="Live demo script">
+      <strong>Live race demo</strong>
+      <ol>
+        <li>Open two browser windows.</li>
+        <li>Select the same flight and free seat.</li>
+        <li>Book once, then submit again to see the 409 conflict.</li>
+      </ol>
+    </aside>
   </header>
 
   <app-flight-list />
