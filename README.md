@@ -1,5 +1,7 @@
 # Travel Booking Mini Demo
 
+![CI](https://github.com/botaofu/travel-booking-mini-demo/actions/workflows/ci.yml/badge.svg)
+
 A small full-stack flight booking application with an Angular frontend and a
 Spring Boot REST API. The backend prevents duplicate bookings for the same
 flight seat, including under concurrent requests.
