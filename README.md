@@ -53,7 +53,7 @@ proxies `/api` requests to the backend container. Swagger UI is available at
 
 For local development without Docker:
 
-Backend (port 8080, no local database needed — H2 runs in memory):
+Backend (port 8080, no local database needed since H2 runs in memory):
 
 ```bash
 cd backend
@@ -119,7 +119,7 @@ problem detail so the cause is visible without opening developer tools.
 
 ## Double-booking prevention
 
-The naive approach — *check whether the seat is free, then insert* — has a race
+The naive approach (check whether the seat is free, then insert) has a race
 window: two requests can both pass the check before either inserts. This project
 uses a database constraint as the final consistency guard:
 
@@ -138,7 +138,7 @@ uses a database constraint as the final consistency guard:
    and refreshes the seat map.
 
 [ConcurrentBookingTest](backend/src/test/java/com/demo/travelbooking/ConcurrentBookingTest.java)
-20 threads fire real HTTP requests for the same seat at once — exactly **one**
+20 threads fire real HTTP requests for the same seat at once. Exactly **one**
 gets `201`, the other 19 get `409`, and the table contains exactly one row.
 
 Related approaches:

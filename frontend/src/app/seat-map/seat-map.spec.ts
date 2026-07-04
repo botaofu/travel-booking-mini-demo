@@ -65,7 +65,7 @@ describe('SeatMap', () => {
   it('explains and refreshes after a concurrent seat conflict', async () => {
     const component = fixture.componentInstance;
     component.selectSeat('1A');
-    component.passengerName = 'Ada Lovelace';
+    component.passengerName = 'Anna Schmidt';
 
     component.book();
     await fixture.whenStable();
